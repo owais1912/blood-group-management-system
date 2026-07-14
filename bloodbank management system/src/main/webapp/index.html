@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Blood Bank Management System</title>
+  <meta name="description" content="A comprehensive blood bank management system for hospitals and donation centers."/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    body { display:flex; align-items:center; justify-content:center; min-height:100vh; background:var(--bg-primary); }
+
+    .landing-bg {
+      position: fixed; inset: 0;
+      background: radial-gradient(ellipse at 20% 50%, rgba(230,57,70,.08) 0%, transparent 60%),
+                  radial-gradient(ellipse at 80% 20%, rgba(59,130,246,.06) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .login-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      padding: 48px 44px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      z-index: 1;
+    }
+
+    .login-header { text-align: center; margin-bottom: 36px; }
+
+    .login-logo {
+      width: 64px; height: 64px;
+      background: linear-gradient(135deg, var(--accent-red), #c0303b);
+      border-radius: var(--radius-lg);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px;
+      margin: 0 auto 18px;
+      box-shadow: 0 8px 24px rgba(230,57,70,.35);
+    }
+
+    .login-header h1 { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+    .login-header p  { font-size: 14px; color: var(--text-secondary); }
+
+    .login-form .form-group { margin-bottom: 20px; }
+
+    .login-btn {
+      width: 100%;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 600;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .login-footer {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 28px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .feature-item span:first-child { font-size: 16px; }
+
+    .error-msg {
+      background: rgba(230,57,70,.1);
+      border: 1px solid rgba(230,57,70,.25);
+      color: var(--accent-red);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+<div class="landing-bg"></div>
+
+<div class="login-card">
+  <div class="login-header">
+    <div class="login-logo">🩸</div>
+    <h1>Blood Bank System</h1>
+    <p>Sign in to access the management dashboard</p>
+  </div>
+
+  <div class="error-msg" id="loginError">Invalid username or password. Please try again.</div>
+
+  <div class="login-form">
+    <div class="form-group">
+      <label for="username">Username</label>
+      <input class="form-control" id="username" type="text" placeholder="Enter username" value="admin" autocomplete="username"/>
+    </div>
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input class="form-control" id="password" type="password" placeholder="Enter password" autocomplete="current-password"/>
+    </div>
+    <button class="btn btn-primary login-btn" id="loginBtn" onclick="doLogin()">🔐 Sign In</button>
+  </div>
+
+  <div class="features">
+    <div class="feature-item"><span>👥</span><span>Donor Management</span></div>
+    <div class="feature-item"><span>🏦</span><span>Stock Tracking</span></div>
+    <div class="feature-item"><span>📋</span><span>Blood Requests</span></div>
+    <div class="feature-item"><span>💉</span><span>Donation Records</span></div>
+  </div>
+
+  <div class="login-footer">
+    Default: admin / Admin@123
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="js/app.js"></script>
+<script>
+  // Simple front-end demo login
+  // In production, validate via a /api/login endpoint with server-side session
+  const DEMO_USERS = { admin: 'Admin@123' };
+
+  document.getElementById('password').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doLogin();
+  });
+
+  function doLogin() {
+    const user = document.getElementById('username').value.trim();
+    const pass = document.getElementById('password').value;
+    const errEl = document.getElementById('loginError');
+
+    if (DEMO_USERS[user] && DEMO_USERS[user] === pass) {
+      errEl.style.display = 'none';
+      showToast('Welcome back, ' + user + '!', 'success');
+      setTimeout(() => { window.location.href = 'dashboard.html'; }, 800);
+    } else {
+      errEl.style.display = 'block';
+      document.getElementById('password').value = '';
+    }
+  }
+</script>
+</body>
+</html>

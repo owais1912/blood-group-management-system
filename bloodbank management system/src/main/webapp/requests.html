@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Blood Requests — Blood Bank Management System</title>
+  <meta name="description" content="Submit and manage patient blood requests with approve/reject workflow."/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🩸</div>
+      <div class="logo-text"><h2>BloodBank</h2><span>Management System</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Main Menu</div>
+      <a href="dashboard.html" class="nav-item"><span class="nav-icon">📊</span> Dashboard</a>
+      <a href="donors.html"    class="nav-item"><span class="nav-icon">👥</span> Donors</a>
+      <a href="stock.html"     class="nav-item"><span class="nav-icon">🏦</span> Blood Stock</a>
+      <a href="requests.html"  class="nav-item active"><span class="nav-icon">📋</span> Blood Requests</a>
+      <a href="donations.html" class="nav-item"><span class="nav-icon">💉</span> Donations</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-info">
+        <div class="admin-avatar">A</div>
+        <div class="info-text"><h4>Admin</h4><p>Administrator</p></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>Blood Requests</h1>
+        <p>Manage patient blood requests</p>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-primary" onclick="openModal('requestModal')">➕ New Request</button>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <!-- Filter tabs -->
+      <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap;">
+        <button class="btn btn-secondary filter-btn active" id="filterAll"     onclick="filterRequests('')">All</button>
+        <button class="btn filter-btn" id="filterPending"  onclick="filterRequests('Pending')"
+          style="background:rgba(244,162,97,.1); color:var(--accent-gold); border:1px solid rgba(244,162,97,.25);">⏳ Pending</button>
+        <button class="btn filter-btn" id="filterApproved" onclick="filterRequests('Approved')"
+          style="background:rgba(46,204,113,.1); color:var(--accent-green); border:1px solid rgba(46,204,113,.25);">✅ Approved</button>
+        <button class="btn filter-btn" id="filterRejected" onclick="filterRequests('Rejected')"
+          style="background:rgba(230,57,70,.1); color:var(--accent-red); border:1px solid rgba(230,57,70,.25);">❌ Rejected</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Request List</div>
+          <div class="card-subtitle" id="reqCount">Loading...</div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Patient Name</th>
+                <th>Blood Group</th>
+                <th>Units</th>
+                <th>Hospital</th>
+                <th>Contact</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="requestBody">
+              <tr><td colspan="9"><div class="spinner"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- New Request Modal -->
+<div class="modal-overlay" id="requestModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">New Blood Request</h3>
+      <button class="modal-close" onclick="closeModal('requestModal')">✕</button>
+    </div>
+    <form id="requestForm" onsubmit="saveRequest(event)">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="reqPatient">Patient Name *</label>
+          <input class="form-control" id="reqPatient" type="text" required placeholder="Patient's full name"/>
+        </div>
+        <div class="form-group">
+          <label for="reqBloodGroup">Blood Group *</label>
+          <select class="form-control" id="reqBloodGroup" required></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="reqUnits">Units Required *</label>
+          <input class="form-control" id="reqUnits" type="number" min="1" required placeholder="e.g. 2"/>
+        </div>
+        <div class="form-group">
+          <label for="reqContact">Contact Number *</label>
+          <input class="form-control" id="reqContact" type="tel" required placeholder="03001234567"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="reqHospital">Hospital Name *</label>
+        <input class="form-control" id="reqHospital" type="text" required placeholder="Hospital name"/>
+      </div>
+      <div class="form-group">
+        <label for="reqDate">Request Date *</label>
+        <input class="form-control" id="reqDate" type="date" required/>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('requestModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Submit Request</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="js/app.js"></script>
+<script src="js/requests.js"></script>
+</body>
+</html>

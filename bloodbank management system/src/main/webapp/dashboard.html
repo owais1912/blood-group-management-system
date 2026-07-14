@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — Blood Bank Management System</title>
+  <meta name="description" content="Blood Bank Management System admin dashboard showing donors, stock, and request statistics."/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    .chart-container { position: relative; height: 280px; }
+    .quick-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+    .quick-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+      color: inherit;
+    }
+    .quick-card:hover {
+      border-color: var(--accent-red);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-glow);
+    }
+    .quick-card-icon {
+      width: 44px; height: 44px;
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .quick-card h4 { font-size: 14px; font-weight: 600; }
+    .quick-card p  { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .alert-banner {
+      background: rgba(244,162,97,.08);
+      border: 1px solid rgba(244,162,97,.3);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      font-size: 14px;
+      color: var(--accent-gold);
+    }
+    #lowStockBanner { display: none; }
+  </style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🩸</div>
+      <div class="logo-text">
+        <h2>BloodBank</h2>
+        <span>Management System</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Main Menu</div>
+      <a href="dashboard.html" class="nav-item active" data-page="dashboard.html">
+        <span class="nav-icon">📊</span> Dashboard
+      </a>
+      <a href="donors.html" class="nav-item" data-page="donors.html">
+        <span class="nav-icon">👥</span> Donors
+      </a>
+      <a href="stock.html" class="nav-item" data-page="stock.html">
+        <span class="nav-icon">🏦</span> Blood Stock
+      </a>
+      <a href="requests.html" class="nav-item" data-page="requests.html">
+        <span class="nav-icon">📋</span> Blood Requests
+      </a>
+      <a href="donations.html" class="nav-item" data-page="donations.html">
+        <span class="nav-icon">💉</span> Donations
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-info">
+        <div class="admin-avatar">A</div>
+        <div class="info-text">
+          <h4>Admin</h4>
+          <p>Administrator</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>Dashboard</h1>
+        <p id="currentDate">Loading...</p>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-primary" onclick="window.location.reload()">🔄 Refresh</button>
+      </div>
+    </div>
+
+    <div class="page-content">
+
+      <!-- Low stock alert -->
+      <div class="alert-banner" id="lowStockBanner">
+        ⚠️ <span id="lowStockMsg">Some blood groups are running low on stock!</span>
+        <a href="stock.html" style="margin-left:auto; font-weight:600; color:var(--accent-gold);">View Stock →</a>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card red">
+          <div class="stat-icon red">👥</div>
+          <div class="stat-info">
+            <h3 id="statDonors">—</h3>
+            <p>Total Donors</p>
+          </div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon green">💉</div>
+          <div class="stat-info">
+            <h3 id="statDonations">—</h3>
+            <p>Total Donations</p>
+          </div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-icon blue">📋</div>
+          <div class="stat-info">
+            <h3 id="statPending">—</h3>
+            <p>Pending Requests</p>
+          </div>
+        </div>
+        <div class="stat-card gold">
+          <div class="stat-icon gold">🏦</div>
+          <div class="stat-info">
+            <h3 id="statTotalUnits">—</h3>
+            <p>Total Units in Stock</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts + Quick Actions -->
+      <div style="display:grid; grid-template-columns:1fr 340px; gap:24px; margin-bottom:28px;">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Blood Stock Overview</div>
+              <div class="card-subtitle">Units available per blood group</div>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas id="stockChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column;">
+          <div class="card-header">
+            <div class="card-title">Quick Actions</div>
+          </div>
+          <div class="quick-actions" style="flex:1;">
+            <a href="donors.html" class="quick-card">
+              <div class="quick-card-icon" style="background:rgba(230,57,70,.12); color:var(--accent-red);">➕</div>
+              <div><h4>Add Donor</h4><p>Register new donor</p></div>
+            </a>
+            <a href="donations.html" class="quick-card">
+              <div class="quick-card-icon" style="background:rgba(46,204,113,.12); color:var(--accent-green);">💉</div>
+              <div><h4>Log Donation</h4><p>Record blood donation</p></div>
+            </a>
+            <a href="requests.html" class="quick-card">
+              <div class="quick-card-icon" style="background:rgba(59,130,246,.12); color:var(--accent-blue);">📋</div>
+              <div><h4>New Request</h4><p>Create blood request</p></div>
+            </a>
+            <a href="stock.html" class="quick-card">
+              <div class="quick-card-icon" style="background:rgba(244,162,97,.12); color:var(--accent-gold);">🏦</div>
+              <div><h4>View Stock</h4><p>Check inventory</p></div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stock detail list -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Detailed Stock Levels</div>
+          <a href="stock.html" class="btn btn-secondary btn-sm">Manage Stock</a>
+        </div>
+        <div id="stockList">
+          <div class="spinner"></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="js/app.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

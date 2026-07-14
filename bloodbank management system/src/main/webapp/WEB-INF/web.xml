@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
+             https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+
+    <display-name>Blood Bank Management System</display-name>
+
+    <!-- CORS Filter -->
+    <filter>
+        <filter-name>CORSFilter</filter-name>
+        <filter-class>com.bloodbank.filter.CORSFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>CORSFilter</filter-name>
+        <url-pattern>/api/*</url-pattern>
+    </filter-mapping>
+
+    <!-- Dashboard API -->
+    <servlet>
+        <servlet-name>DashboardServlet</servlet-name>
+        <servlet-class>com.bloodbank.servlet.DashboardServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>DashboardServlet</servlet-name>
+        <url-pattern>/api/dashboard</url-pattern>
+    </servlet-mapping>
+
+    <!-- Donors API -->
+    <servlet>
+        <servlet-name>DonorServlet</servlet-name>
+        <servlet-class>com.bloodbank.servlet.DonorServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>DonorServlet</servlet-name>
+        <url-pattern>/api/donors</url-pattern>
+    </servlet-mapping>
+
+    <!-- Blood Stock API -->
+    <servlet>
+        <servlet-name>BloodStockServlet</servlet-name>
+        <servlet-class>com.bloodbank.servlet.BloodStockServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>BloodStockServlet</servlet-name>
+        <url-pattern>/api/stock</url-pattern>
+    </servlet-mapping>
+
+    <!-- Blood Requests API -->
+    <servlet>
+        <servlet-name>BloodRequestServlet</servlet-name>
+        <servlet-class>com.bloodbank.servlet.BloodRequestServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>BloodRequestServlet</servlet-name>
+        <url-pattern>/api/requests</url-pattern>
+    </servlet-mapping>
+
+    <!-- Donations API -->
+    <servlet>
+        <servlet-name>BloodDonationServlet</servlet-name>
+        <servlet-class>com.bloodbank.servlet.BloodDonationServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>BloodDonationServlet</servlet-name>
+        <url-pattern>/api/donations</url-pattern>
+    </servlet-mapping>
+
+    <!-- Welcome file -->
+    <welcome-file-list>
+        <welcome-file>index.html</welcome-file>
+    </welcome-file-list>
+
+    <!-- Session timeout: 30 minutes -->
+    <session-config>
+        <session-timeout>30</session-timeout>
+    </session-config>
+
+</web-app>
